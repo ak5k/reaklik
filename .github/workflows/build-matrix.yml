@@ -9,17 +9,11 @@ on:
         default: ''
         type: string
       sign:
-        description: Sign the Windows files and notarize the macOS package, when the secrets for it exist
+        description: Sign the Windows files, when the secrets for it exist
         required: false
         default: false
         type: boolean
     secrets:
-      MACOS_NOTARIZATION_USERNAME:
-        required: false
-      MACOS_NOTARIZATION_TEAM_ID:
-        required: false
-      MACOS_NOTARIZATION_PASSWORD:
-        required: false
       AZURE_TENANT_ID:
         required: false
       AZURE_CLIENT_ID:
@@ -92,7 +86,6 @@ jobs:
       TOOLCHAIN_PREFIX: ${{ matrix.toolchain_prefix }}
       # Steps can't test secrets directly.
       AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      MACOS_NOTARIZATION_USERNAME: ${{ secrets.MACOS_NOTARIZATION_USERNAME }}
     defaults:
       run:
         shell: bash
@@ -106,7 +99,7 @@ jobs:
 
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates curl dpkg-dev file g++ git make ${{ matrix.cross_compiler }}
+            ca-certificates curl g++ git make ${{ matrix.cross_compiler }}
           # Ubuntu 20.04's own CMake is too old.
           latest_release="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/Kitware/CMake/releases/latest)"
           cmake_version="${latest_release##*/v}"
@@ -178,64 +171,6 @@ jobs:
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
 
-      - name: Install NSIS
-        if: runner.os == 'Windows'
-        run: |
-          set -euo pipefail
-          winget install --id NSIS.NSIS --exact --source winget --silent --disable-interactivity \
-            --accept-package-agreements --accept-source-agreements
-
-      - name: Build package
-        run: cpack -C Release --config build/CPackConfig.cmake
-
-      - name: Sign the installer
-        if: runner.os == 'Windows' && inputs.sign && env.AZURE_TENANT_ID != ''
-        uses: azure/artifact-signing-action@v2
-        with:
-          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
-          endpoint: ${{ secrets.AZURE_ENDPOINT }}
-          signing-account-name: ${{ secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME }}
-          certificate-profile-name: ${{ secrets.AZURE_CERTIFICATE_PROFILE_NAME }}
-          files-folder: ${{ github.workspace }}\build\packages
-          files-folder-filter: exe
-          files-folder-recurse: false
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-
-      - name: Notarize the macOS package
-        if: runner.os == 'macOS' && inputs.sign && env.MACOS_NOTARIZATION_USERNAME != ''
-        env:
-          TEAM_ID: ${{ secrets.MACOS_NOTARIZATION_TEAM_ID }}
-          PASSWORD: ${{ secrets.MACOS_NOTARIZATION_PASSWORD }}
-        run: |
-          set -euo pipefail
-          # The keychain needs Developer ID certificates, and no step here imports them.
-          if ! security find-identity -v -p basic | grep -q 'Developer ID Installer'; then
-            echo "::warning::The package is not notarized: the runner has no Developer ID Installer certificate."
-            exit 0
-          fi
-          xcrun notarytool store-credentials notarytool-profile \
-            --apple-id "$MACOS_NOTARIZATION_USERNAME" --team-id "$TEAM_ID" --password "$PASSWORD"
-          cmake -B build -DNOTARIZE_KEYCHAIN_PROFILE=notarytool-profile
-          cmake --build build --target notarize
-
-      - name: Check that the package installs the plugin where REAPER finds it
-        if: runner.os != 'Windows'
-        run: |
-          set -euo pipefail
-          if [ "$RUNNER_OS" = macOS ]; then
-            files="$(pkgutil --payload-files build/packages/*.pkg)"
-            directory='Library/Application Support/REAPER/UserPlugins'
-          else
-            files="$(dpkg-deb -c build/packages/*.deb)"
-            directory='opt/REAPER/Plugins'
-          fi
-          echo "$files"
-          grep -q "/$directory/reaper_" <<< "$files"
-
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -244,7 +179,4 @@ jobs:
             build/reaper_*.so
             build/reaper_*.dylib
             build/Release/reaper_*.dll
-            build/packages/*.deb
-            build/packages/*.exe
-            build/packages/*.pkg
           if-no-files-found: error

@@ -58,7 +58,6 @@ include(cmake/reaper-plugin.cmake)
 include(cmake/compiler.cmake)
 include(cmake/clang-tidy.cmake)
 include(cmake/code-signing.cmake)
-include(cmake/packaging.cmake)
 include(cmake/tests.cmake)
 
 add_custom_command(

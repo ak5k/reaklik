@@ -15,11 +15,6 @@ set(CODESIGN_IDENTITY
     CACHE STRING
     "macOS codesign identity. Use '-' for ad-hoc signing."
 )
-set(CODESIGN_INSTALLER_IDENTITY
-    "$ENV{CODESIGN_INSTALLER_IDENTITY}"
-    CACHE STRING
-    "macOS Developer ID Installer identity for signing .pkg files (productbuild)."
-)
 set(CODESIGN_ENTITLEMENTS
     ""
     CACHE FILEPATH
@@ -52,23 +47,6 @@ if(CODESIGN_IDENTITY STREQUAL "")
             "-"
             CACHE STRING
             "macOS codesign identity. Use '-' for ad-hoc signing."
-            FORCE
-        )
-    endif()
-endif()
-
-if(CODESIGN_INSTALLER_IDENTITY STREQUAL "")
-    execute_process(
-        COMMAND "${_security_executable}" find-identity -v -p basic
-        OUTPUT_VARIABLE _keychain_identities
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-    )
-    if(_keychain_identities MATCHES "\"(Developer ID Installer: [^\"]+)\"")
-        set(CODESIGN_INSTALLER_IDENTITY
-            "${CMAKE_MATCH_1}"
-            CACHE STRING
-            "macOS Developer ID Installer identity for signing .pkg files (productbuild)."
             FORCE
         )
     endif()

@@ -247,8 +247,5 @@ jobs:
             release-artifacts/**/*.dll
             release-artifacts/**/*.so
             release-artifacts/**/*.dylib
-            release-artifacts/**/*.exe
-            release-artifacts/**/*.deb
-            release-artifacts/**/*.pkg
           fail_on_unmatched_files: true
           overwrite_files: true

@@ -9,11 +9,11 @@ Assign shortcuts to these in the Action List (`?`):
 | Action | What it does |
 | --- | --- |
 | `ReaKlik: Left click`, `Middle click`, `Right click` | Presses the mouse button for as long as the key, pad or MIDI button is down, so you can also drag and double-click |
-| `ReaKlik: Scroll while held` | Moving the mouse turns the mouse wheel, and the pointer stays in place |
-| `ReaKlik: Scroll on/off` | The same, until you run it again |
-| `ReaKlik: Enable` | Turns all clicks and scrolling of ReaKlik on or off |
-| `ReaKlik: Scroll vertically`, `Scroll horizontally` | Which directions scroll; both can be on |
-| `ReaKlik: Invert vertical scrolling`, `Invert horizontal scrolling` | Turns the direction around |
+| `ReaKlik: Scroll with mouse movement (while shortcut held)` | Moving the mouse turns the mouse wheel, and the pointer stays in place |
+| `ReaKlik: Toggle scroll with mouse movement` | The same, until you run it again |
+| `ReaKlik: Toggle enabled` | Turns all clicks and scrolling of ReaKlik on or off |
+| `ReaKlik: Toggle vertical scrolling`, `Toggle horizontal scrolling` | Which directions scroll; both can be on |
+| `ReaKlik: Toggle invert vertical scrolling`, `Toggle invert horizontal scrolling` | Turns the direction around |
 | `ReaKlik: Options...` | Opens a window with all of the above and the scroll speed |
 
 The clicks and the wheel act like your real mouse: they go to whatever is under the pointer, also to plug-in windows and other programs. REAPER remembers the options.
@@ -21,7 +21,7 @@ The clicks and the wheel act like your real mouse: they go to whatever is under 
 ## Good to know
 
 - For a shortcut that also works in plug-in windows and the MIDI editor, set its scope to `Global` in the Action List.
-- To use a MIDI controller, enable its input for control messages in REAPER's MIDI settings. Buttons that send notes or controllers (CC) can be held. A click from a toolbar, a script or OSC is released at once, and `Scroll while held` does nothing there.
+- To use a MIDI controller, enable its input for control messages in REAPER's MIDI settings. Buttons that send notes or controllers (CC) can be held. A click from a toolbar, a script or OSC is released at once, and `Scroll with mouse movement (while shortcut held)` does nothing there.
 - Modifier keys in a shortcut also apply to the click or the wheel: a click on `Ctrl+K` is a `Ctrl`+click.
 - **macOS**: REAPER needs permission to control the mouse, in System Settings > Privacy & Security > Accessibility. ReaKlik asks for it the first time.
 - **Linux**: needs the XTest library (`libxtst6` in Debian and Ubuntu). The wheel moves in whole steps there. In a Wayland session, it reaches only programs that use X11, as REAPER does, and the pointer may not stay in place.

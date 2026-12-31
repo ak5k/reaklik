@@ -34,17 +34,17 @@ enum Action
 #define HELD_ACTION_COUNT (ACTION_SCROLL_HELD + 1) // the first actions last as long as their key or button is down
 
 static custom_action_register_t actions[ACTION_COUNT] = {
-    {0,          ACTION_ID("left_click"),                  DISPLAY_NAME ": Left click", nullptr},
-    {0,        ACTION_ID("middle_click"),                DISPLAY_NAME ": Middle click", nullptr},
-    {0,         ACTION_ID("right_click"),                 DISPLAY_NAME ": Right click", nullptr},
-    {0,         ACTION_ID("scroll_held"),           DISPLAY_NAME ": Scroll while held", nullptr},
-    {0,       ACTION_ID("scroll_toggle"),               DISPLAY_NAME ": Scroll on/off", nullptr},
-    {0,              ACTION_ID("enable"),                      DISPLAY_NAME ": Enable", nullptr},
-    {0,   ACTION_ID("scroll_vertically"),           DISPLAY_NAME ": Scroll vertically", nullptr},
-    {0, ACTION_ID("scroll_horizontally"),         DISPLAY_NAME ": Scroll horizontally", nullptr},
-    {0,     ACTION_ID("invert_vertical"),   DISPLAY_NAME ": Invert vertical scrolling", nullptr},
-    {0,   ACTION_ID("invert_horizontal"), DISPLAY_NAME ": Invert horizontal scrolling", nullptr},
-    {0,             ACTION_ID("options"),                  DISPLAY_NAME ": Options...", nullptr},
+    {0,          ACTION_ID("left_click"),                                       DISPLAY_NAME ": Left click", nullptr},
+    {0,        ACTION_ID("middle_click"),                                     DISPLAY_NAME ": Middle click", nullptr},
+    {0,         ACTION_ID("right_click"),                                      DISPLAY_NAME ": Right click", nullptr},
+    {0,         ACTION_ID("scroll_held"), DISPLAY_NAME ": Scroll with mouse movement (while shortcut held)", nullptr},
+    {0,       ACTION_ID("scroll_toggle"),                DISPLAY_NAME ": Toggle scroll with mouse movement", nullptr},
+    {0,              ACTION_ID("enable"),                                   DISPLAY_NAME ": Toggle enabled", nullptr},
+    {0,   ACTION_ID("scroll_vertically"),                        DISPLAY_NAME ": Toggle vertical scrolling", nullptr},
+    {0, ACTION_ID("scroll_horizontally"),                      DISPLAY_NAME ": Toggle horizontal scrolling", nullptr},
+    {0,     ACTION_ID("invert_vertical"),                 DISPLAY_NAME ": Toggle invert vertical scrolling", nullptr},
+    {0,   ACTION_ID("invert_horizontal"),               DISPLAY_NAME ": Toggle invert horizontal scrolling", nullptr},
+    {0,             ACTION_ID("options"),                                       DISPLAY_NAME ": Options...", nullptr},
 };
 
 static int commandIds[ACTION_COUNT] = {0}; // all 0 while the plug-in is idle

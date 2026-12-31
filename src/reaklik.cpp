@@ -1,8 +1,9 @@
 #include "reaklik.h"
 
+#include "hold.h"
+#include "mouse.h"
+#include "scroll.h"
 #include "settings.h"
-
-#include <stdio.h>
 
 #include <reaper_plugin_functions.h>
 
@@ -15,17 +16,27 @@ REAPER_PLUGIN_HINSTANCE hInstance = nullptr;
 
 enum Action
 {
+    ACTION_LEFT_CLICK, // the clicks are in the order of MouseButton
+    ACTION_MIDDLE_CLICK,
+    ACTION_RIGHT_CLICK,
+    ACTION_SCROLL_HELD,
+    ACTION_SCROLL_TOGGLE,
     ACTION_ENABLE,
     ACTION_COUNT
 };
 
+#define HELD_ACTION_COUNT (ACTION_SCROLL_HELD + 1) // the first actions last as long as their key or button is down
+
 static custom_action_register_t actions[ACTION_COUNT] = {
-    {0, ACTION_ID("enable"), DISPLAY_NAME ": Enable", nullptr},
+    {0,    ACTION_ID("left_click"),        DISPLAY_NAME ": Left click", nullptr},
+    {0,  ACTION_ID("middle_click"),      DISPLAY_NAME ": Middle click", nullptr},
+    {0,   ACTION_ID("right_click"),       DISPLAY_NAME ": Right click", nullptr},
+    {0,   ACTION_ID("scroll_held"), DISPLAY_NAME ": Scroll while held", nullptr},
+    {0, ACTION_ID("scroll_toggle"),     DISPLAY_NAME ": Scroll on/off", nullptr},
+    {0,        ACTION_ID("enable"),            DISPLAY_NAME ": Enable", nullptr},
 };
 
 static int commandIds[ACTION_COUNT] = {0}; // all 0 while the plug-in is idle
-
-static Settings settings = {};
 
 static int FindAction(int command)
 {
@@ -35,33 +46,206 @@ static int FindAction(int command)
     return -1;
 }
 
+// --- State ------------------------------------------------------------------
+
+// REAPER's own timer runs about 30 times a second, which looks choppy.
+#define TICK_MILLISECONDS 15
+
+struct State
+{
+    Hold holds[HELD_ACTION_COUNT]; // HOLD_NONE when the action isn't held
+    bool isScrollToggled;
+    bool isPointerHeld;
+    int pointerX; // where the pointer stays while scrolling
+    int pointerY;
+    int lastX;
+    int lastY;
+    ScrollRemainder remainder;
+    UINT_PTR timer; // 0 when it isn't running
+    bool hasShownProblem;
+};
+
+static State state = {};
+static Settings settings = {};
+
+// --- Clicking and scrolling -------------------------------------------------
+
+static void UpdateScroll()
+{
+    bool isScrolling = state.isScrollToggled || state.holds[ACTION_SCROLL_HELD].source != HOLD_NONE;
+    if (!isScrolling)
+    {
+        state.isPointerHeld = false;
+        return;
+    }
+
+    if (!state.isPointerHeld)
+    {
+        state.isPointerHeld = true;
+        state.remainder = {0., 0.};
+        GetPointer(&state.pointerX, &state.pointerY);
+        state.lastX = state.pointerX;
+        state.lastY = state.pointerY;
+        return;
+    }
+
+    int x = 0;
+    int y = 0;
+    GetPointer(&x, &y);
+    int movementX = x - state.lastX;
+    int movementY = y - state.lastY;
+    if (movementX == 0 && movementY == 0)
+        return;
+    SetPointer(state.pointerX, state.pointerY);
+    GetPointer(&state.lastX, &state.lastY); // not every system lets us move the pointer
+
+    WheelMovement wheel = ComputeWheel(&settings, movementX, movementY, WHEEL_GRANULARITY, &state.remainder);
+    if (wheel.vertical != 0 || wheel.horizontal != 0)
+        SendWheel(wheel.vertical, wheel.horizontal);
+}
+
+static void EndHold(int action)
+{
+    if (state.holds[action].source == HOLD_NONE)
+        return;
+    state.holds[action].source = HOLD_NONE;
+    if (action < MOUSE_BUTTON_COUNT)
+        SetMouseButton(action, false);
+}
+
+static void EndReleasedHolds()
+{
+    for (int i = 0; i < HELD_ACTION_COUNT; i++)
+        if (state.holds[i].source != HOLD_NONE && IsReleased(&state.holds[i]))
+            EndHold(i);
+}
+
+static void UpdateTimer();
+
+static void CALLBACK OnTick(HWND, UINT, UINT_PTR, DWORD)
+{
+    EndReleasedHolds();
+    for (int i = 0; i < MOUSE_BUTTON_COUNT; i++)
+        if (state.holds[i].source != HOLD_NONE)
+        {
+            UpdateDrag();
+            break;
+        }
+    UpdateScroll();
+    UpdateTimer();
+}
+
+// The timer runs only while something is held or scrolling.
+static void UpdateTimer()
+{
+    bool isNeeded = state.isScrollToggled;
+    for (int i = 0; i < HELD_ACTION_COUNT; i++)
+        isNeeded = isNeeded || state.holds[i].source != HOLD_NONE;
+
+    if (isNeeded && state.timer == 0)
+        state.timer = SetTimer(nullptr, 0, TICK_MILLISECONDS, OnTick);
+    else if (!isNeeded && state.timer != 0)
+    {
+        KillTimer(nullptr, state.timer);
+        state.timer = 0;
+    }
+}
+
+static void SetScrollToggled(bool isToggled)
+{
+    if (state.isScrollToggled == isToggled)
+        return;
+    state.isScrollToggled = isToggled;
+    RefreshToolbar2(0, commandIds[ACTION_SCROLL_TOGGLE]);
+}
+
+static void StopEverything()
+{
+    for (int i = 0; i < HELD_ACTION_COUNT; i++)
+        EndHold(i);
+    SetScrollToggled(false);
+    UpdateScroll();
+    UpdateTimer();
+}
+
+static bool CanUseMouse()
+{
+    const char* problem = GetMouseProblem();
+    if (problem && !state.hasShownProblem)
+        ShowConsoleMsg(problem);
+    state.hasShownProblem = problem != nullptr;
+    return problem == nullptr;
+}
+
+static void RunHeldAction(int action, int value)
+{
+    EndReleasedHolds(); // a quick second press can come before the next tick
+    if (state.holds[action].source != HOLD_NONE)
+        return;
+    Hold hold = FindHold(value);
+    state.holds[action] = hold;
+    if (action < MOUSE_BUTTON_COUNT)
+    {
+        SetMouseButton(action, true);
+        if (hold.source == HOLD_NONE) // its release will never come
+            SetMouseButton(action, false);
+    }
+}
+
+static void ToggleSetting(int setting, int action)
+{
+    settings.values[setting] = !settings.values[setting];
+    SaveSettings(&settings);
+    RefreshToolbar2(0, commandIds[action]);
+}
+
+static void RunAction(int action, int value)
+{
+    if (action == ACTION_ENABLE)
+    {
+        ToggleSetting(SETTING_ENABLED, action);
+        if (!settings.values[SETTING_ENABLED])
+            StopEverything();
+        return;
+    }
+
+    if (!settings.values[SETTING_ENABLED] || !CanUseMouse())
+        return;
+    if (action == ACTION_SCROLL_TOGGLE)
+        SetScrollToggled(!state.isScrollToggled);
+    else
+        RunHeldAction(action, value);
+    UpdateScroll();
+    UpdateTimer();
+}
+
 // --- REAPER callbacks -------------------------------------------------------
 
 // Called when any action is triggered. Returns true if we handled it.
-static bool OnAction(KbdSectionInfo*, int command, int value, int /*value2*/, int /*relativeMode*/, HWND)
+static bool OnAction(KbdSectionInfo*, int command, int value, int /*value2*/, int relativeMode, HWND)
 {
     int action = FindAction(command);
     if (action < 0)
         return false;
 
-    // REAPER runs the action again with 0 when a MIDI button is released.
-    if (value == 0)
-        return true;
-
-    if (action == ACTION_ENABLE)
-    {
-        settings.values[SETTING_ENABLED] = !settings.values[SETTING_ENABLED];
-        SaveSettings(&settings);
-    }
+    // The value is 0 when a MIDI button is released, and relative for knobs and the mouse wheel.
+    if (value != 0 && relativeMode == 0 && !IsKeyRepeat(value))
+        RunAction(action, value);
     return true;
 }
 
 // Returns 1 (on), 0 (off), or -1 (not our command, or no toggle).
 static int GetToggleState(int command)
 {
-    if (FindAction(command) == ACTION_ENABLE)
+    switch (FindAction(command))
+    {
+    case ACTION_SCROLL_TOGGLE:
+        return state.isScrollToggled ? 1 : 0;
+    case ACTION_ENABLE:
         return settings.values[SETTING_ENABLED];
-    return -1;
+    default:
+        return -1;
+    }
 }
 
 // --- Plugin lifecycle -------------------------------------------------------
@@ -89,7 +273,9 @@ void Register()
             return;
         }
     }
+    state = State();
     LoadSettings(&settings);
+    StartKeyWatch();
     plugin_register("toggleaction", (void*)GetToggleState);
     plugin_register("hookcommand2", (void*)OnAction);
 }
@@ -99,9 +285,12 @@ void Unregister()
 {
     if (commandIds[0] == 0)
         return;
+    StopEverything();
     plugin_register("-hookcommand2", (void*)OnAction);
     plugin_register("-toggleaction", (void*)GetToggleState);
+    StopKeyWatch();
     UnregisterActions();
+    CloseMouse();
 }
 
 } // namespace reaklik

@@ -39,7 +39,10 @@ static bool LoadApi(void* (*getFunction)(const char*))
         REQUIRED_API(ShowConsoleMsg), // first, so that it can report the others
         REQUIRED_API(GetExtState),
         REQUIRED_API(SetExtState),
+        REQUIRED_API(MIDI_GetRecentInputEvent),
+        REQUIRED_API(RefreshToolbar2),
         REQUIRED_API(plugin_register),
+        REQUIRED_API(time_precise),
     };
 
     for (const ApiImport& import : imports)

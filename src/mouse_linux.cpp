@@ -17,6 +17,7 @@ struct X11
 {
     Display* display; // null until it is open
     Window root;
+    bool isXWayland;
     Display* (*openDisplay)(const char* name);
     int (*closeDisplay)(Display* display);
     Window (*defaultRootWindow)(Display* display);
@@ -44,6 +45,7 @@ struct X11
         int y
     );
     int (*queryKeymap)(Display* display, char keys[32]);
+    int (*queryExtension)(Display* display, const char* name, int* opcode, int* firstEvent, int* firstError);
     int (*fakeButtonEvent)(Display* display, unsigned int button, int isDown, unsigned long delay);
 };
 
@@ -83,12 +85,23 @@ static bool LoadX11()
         {     (void**)&x11.queryPointer,      "XQueryPointer"},
         {      (void**)&x11.warpPointer,       "XWarpPointer"},
         {      (void**)&x11.queryKeymap,       "XQueryKeymap"},
+        {   (void**)&x11.queryExtension,    "XQueryExtension"},
     };
     const X11Import testImports[] = {
         {(void**)&x11.fakeButtonEvent, "XTestFakeButtonEvent"},
     };
     return LoadFunctions("libX11.so.6", imports, sizeof(imports) / sizeof(imports[0]))
         && LoadFunctions("libXtst.so.6", testImports, sizeof(testImports) / sizeof(testImports[0]));
+}
+
+// Old versions don't have the extension, and a sandbox can hide the variable.
+static bool IsXWayland()
+{
+    int opcode = 0;
+    int firstEvent = 0;
+    int firstError = 0;
+    const char* waylandDisplay = getenv("WAYLAND_DISPLAY"); // NOLINT(concurrency-mt-unsafe): only read, once
+    return waylandDisplay || x11.queryExtension(x11.display, "XWAYLAND", &opcode, &firstEvent, &firstError);
 }
 
 const char* GetMouseProblem()
@@ -108,6 +121,7 @@ const char* GetMouseProblem()
         return "ReaKlik can't click and scroll: there is no connection to the X11 display.\n";
     }
     x11.root = x11.defaultRootWindow(x11.display);
+    x11.isXWayland = IsXWayland();
     return nullptr;
 }
 
@@ -150,6 +164,11 @@ void GetPointer(int* x, int* y)
 
 void SetPointer(int x, int y)
 {
+    // XWayland would report the new position until the mouse moves again, but leave the pointer where it is.
+    if (x11.isXWayland)
+    {
+        return;
+    }
     x11.warpPointer(x11.display, 0, x11.root, 0, 0, 0, 0, x, y);
     x11.flush(x11.display);
 }

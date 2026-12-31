@@ -44,7 +44,9 @@ static CGPoint GetPoint()
 const char* GetMouseProblem()
 {
     if (CGPreflightPostEventAccess())
+    {
         return nullptr;
+    }
     CGRequestPostEventAccess(); // shows the system's own question the first time
     return "ReaKlik needs your permission to click and scroll: turn on REAPER in System Settings > Privacy & Security "
            "> "
@@ -56,7 +58,9 @@ static void PostMouse(CGEventType type, int button, CGPoint point)
     static const CGMouseButton buttonCodes[] = {kCGMouseButtonLeft, kCGMouseButtonCenter, kCGMouseButtonRight};
     CGEventRef event = CGEventCreateMouseEvent(nullptr, type, point, buttonCodes[button]);
     if (!event)
+    {
         return;
+    }
     CGEventSetIntegerValueField(event, kCGMouseEventClickState, mouse.clickCount);
     CGEventPost(kCGHIDEventTap, event);
     CFRelease(event);
@@ -80,7 +84,9 @@ void SetMouseButton(int button, bool isDown)
     static const CGEventType upTypes[] = {kCGEventLeftMouseUp, kCGEventOtherMouseUp, kCGEventRightMouseUp};
     CGPoint point = GetPoint();
     if (isDown)
+    {
         CountClick(button, point);
+    }
     mouse.isDown[button] = isDown;
     mouse.lastPoint = point;
     PostMouse(isDown ? downTypes[button] : upTypes[button], button, point);
@@ -100,11 +106,15 @@ void SendWheel(int vertical, int horizontal)
     int verticalPixels = TakeWholePixels(&mouse.verticalRemainder);
     int horizontalPixels = TakeWholePixels(&mouse.horizontalRemainder);
     if (verticalPixels == 0 && horizontalPixels == 0)
+    {
         return;
+    }
     CGEventRef event =
         CGEventCreateScrollWheelEvent(nullptr, kCGScrollEventUnitPixel, 2, verticalPixels, horizontalPixels);
     if (!event)
+    {
         return;
+    }
     CGEventPost(kCGHIDEventTap, event);
     CFRelease(event);
 }
@@ -131,18 +141,28 @@ void UpdateDrag()
     };
     CGPoint point = GetPoint();
     if (CGPointEqualToPoint(point, mouse.lastPoint))
+    {
         return;
+    }
     mouse.lastPoint = point;
     for (int i = 0; i < MOUSE_BUTTON_COUNT; i++)
+    {
         if (mouse.isDown[i])
+        {
             PostMouse(dragTypes[i], i, point);
+        }
+    }
 }
 
 bool IsAnyKeyDown()
 {
     for (int key = 0; key < KEY_CODE_COUNT; key++)
+    {
         if (CGEventSourceKeyState(kCGEventSourceStateCombinedSessionState, (CGKeyCode)key))
+        {
             return true;
+        }
+    }
     return false;
 }
 

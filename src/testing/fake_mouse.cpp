@@ -38,7 +38,9 @@ void GetPointer(int* x, int* y)
 void SetPointer(int x, int y)
 {
     if (fakeMouse.isPointerStuck)
+    {
         return;
+    }
     fakeMouse.x = x;
     fakeMouse.y = y;
 }

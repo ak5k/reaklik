@@ -24,6 +24,7 @@ BreakConstructorInitializers: BeforeComma
 BreakInheritanceList: BeforeComma
 BreakTemplateDeclarations: Yes
 IndentExternBlock: NoIndent
+InsertBraces: true
 InsertNewlineAtEOF: true
 KeepEmptyLines:
   AtEndOfFile: false

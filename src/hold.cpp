@@ -47,7 +47,9 @@ static int WatchKey(MSG* message, accelerator_register_t*)
 {
     int key = (int)message->wParam;
     if (key <= 0 || key >= KEY_COUNT || IsModifier(key))
+    {
         return 0;
+    }
 
     if (message->message == WM_KEYDOWN || message->message == WM_SYSKEYDOWN)
     {
@@ -55,7 +57,9 @@ static int WatchKey(MSG* message, accelerator_register_t*)
         keyWatch.isRepeat =
             keyWatch.isDown[key] && keyWatch.lastKey == key && now - keyWatch.lastTime < KEY_REPEAT_SECONDS;
         if (!keyWatch.isDown[key])
+        {
             keyWatch.lastPress[key] = ++keyWatch.pressCount;
+        }
         keyWatch.isDown[key] = true;
         keyWatch.lastKey = key;
         keyWatch.lastTime = now;
@@ -135,9 +139,13 @@ Hold FindHold(int value)
     {
         MidiEvent event = GetMidiEvent(i);
         if (event.sequence == 0 || event.ageSamples > MIDI_MAX_AGE_SAMPLES)
+        {
             return hold;
+        }
         if (!IsNoteOrController(&event) || event.value != value)
+        {
             continue;
+        }
         hold.source = HOLD_MIDI;
         hold.device = event.device;
         hold.status = event.status;
@@ -156,15 +164,25 @@ static bool IsMidiReleased(Hold* hold)
     {
         MidiEvent event = GetMidiEvent(i);
         if (event.sequence == 0 || event.sequence == checkedSequence)
+        {
             return false;
+        }
         if (i == 0)
+        {
             hold->sequence = event.sequence;
+        }
         if (event.device != hold->device || event.number != hold->number)
+        {
             continue;
+        }
         if (event.status == hold->status && event.value == 0)
+        {
             return true;
+        }
         if (isNote && event.status == noteOffStatus)
+        {
             return true;
+        }
     }
 }
 
@@ -175,7 +193,9 @@ bool IsReleased(Hold* hold)
     case HOLD_KEY:
         // A menu, a drag or another program can get the release instead of the key watch, so also ask the system.
         if (!IsAnyKeyDown())
+        {
             memset(keyWatch.isDown, 0, sizeof(keyWatch.isDown));
+        }
         return !keyWatch.isDown[hold->key] || keyWatch.lastPress[hold->key] != hold->sequence;
     case HOLD_MIDI:
         return IsMidiReleased(hold);

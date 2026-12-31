@@ -59,12 +59,16 @@ static bool LoadFunctions(const char* libraryName, const X11Import* imports, int
 {
     void* library = dlopen(libraryName, RTLD_NOW | RTLD_LOCAL);
     if (!library)
+    {
         return false;
+    }
     for (int i = 0; i < count; i++)
     {
         *imports[i].function = dlsym(library, imports[i].name);
         if (!*imports[i].function)
+        {
             return false;
+        }
     }
     return true;
 }
@@ -90,13 +94,19 @@ static bool LoadX11()
 const char* GetMouseProblem()
 {
     if (x11.display)
+    {
         return nullptr;
+    }
     if (!LoadX11())
+    {
         return "ReaKlik needs the XTest library to click and scroll: install the package libxtst6 (Debian, Ubuntu), "
                "libXtst (Fedora) or libxtst (Arch).\n";
+    }
     x11.display = x11.openDisplay(nullptr);
     if (!x11.display)
+    {
         return "ReaKlik can't click and scroll: there is no connection to the X11 display.\n";
+    }
     x11.root = x11.defaultRootWindow(x11.display);
     return nullptr;
 }
@@ -153,15 +163,21 @@ bool IsAnyKeyDown()
     char keys[32] = {0}; // one bit for each key
     x11.queryKeymap(x11.display, keys);
     for (char byte : keys)
+    {
         if (byte)
+        {
             return true;
+        }
+    }
     return false;
 }
 
 void CloseMouse()
 {
     if (x11.display)
+    {
         x11.closeDisplay(x11.display);
+    }
     x11 = X11();
 }
 

@@ -19,7 +19,9 @@ TEST(PluginEntryTest, UnloadUnregistersEverything)
     ASSERT_EQ(LoadFakePlugin(), 1);
     UnloadFakePlugin();
     for (const FakeRegistration& registration : fakeReaper.registrations)
+    {
         ADD_FAILURE() << registration.type << " " << registration.idStr << " is still registered.";
+    }
 }
 
 TEST(PluginEntryTest, LoadNamesTheFunctionThatReaperLacks)
@@ -33,7 +35,9 @@ TEST(PluginEntryTest, LoadNamesTheFunctionThatReaperLacks)
         EXPECT_TRUE(fakeReaper.registrations.empty());
         UnloadFakePlugin();
         if (name == "ShowConsoleMsg") // which reports the others
+        {
             continue;
+        }
         EXPECT_NE(fakeReaper.console.find("\"" + name + "\""), std::string::npos) << fakeReaper.console;
     }
 }

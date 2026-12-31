@@ -25,7 +25,9 @@ void SetMouseButton(int button, bool isDown)
 {
     // Windows swaps the buttons of left-handed users after SendInput.
     if (GetSystemMetrics(SM_SWAPBUTTON) && button != MOUSE_MIDDLE)
+    {
         button = button == MOUSE_LEFT ? MOUSE_RIGHT : MOUSE_LEFT;
+    }
 
     static const DWORD downFlags[] = {MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_RIGHTDOWN};
     static const DWORD upFlags[] = {MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_RIGHTUP};
@@ -35,9 +37,13 @@ void SetMouseButton(int button, bool isDown)
 void SendWheel(int vertical, int horizontal)
 {
     if (vertical != 0)
+    {
         SendMouse(MOUSEEVENTF_WHEEL, vertical);
+    }
     if (horizontal != 0)
+    {
         SendMouse(MOUSEEVENTF_HWHEEL, horizontal);
+    }
 }
 
 void GetPointer(int* x, int* y)
@@ -60,8 +66,12 @@ void UpdateDrag()
 bool IsAnyKeyDown()
 {
     for (int key = VK_BACK; key < 0xff; key++) // the codes before VK_BACK are mouse buttons
+    {
         if (GetAsyncKeyState(key) & 0x8000)
+        {
             return true;
+        }
+    }
     return false;
 }
 

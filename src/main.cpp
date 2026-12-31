@@ -24,15 +24,21 @@ static void ReportMissingFunction(const char* name)
         name
     );
     if (ShowConsoleMsg)
+    {
         ShowConsoleMsg(message);
+    }
     else
+    {
         fputs(message, stderr);
+    }
 }
 
 static bool LoadApi(void* (*getFunction)(const char*))
 {
     if (!getFunction)
+    {
         return false;
+    }
 
     // Add every REAPER API function that you use. tools/reaperapi-funcs.sh reports the ones that are missing here.
     const ApiImport imports[] = {

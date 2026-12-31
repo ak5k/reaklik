@@ -50,16 +50,24 @@ static INT_PTR CALLBACK OnDialogMessage(HWND window, UINT message, WPARAM wParam
         return 1;
     case WM_COMMAND:
         if (LOWORD(wParam) == IDCANCEL)
+        {
             DestroyWindow(window);
+        }
         for (const CheckBox& box : CHECK_BOXES)
+        {
             if (LOWORD(wParam) == box.control)
+            {
                 dialog.changeSetting(box.setting, IsDlgButtonChecked(window, box.control) ? 1 : 0);
+            }
+        }
         return 0;
     case WM_HSCROLL:
     {
         int speed = (int)SendDlgItemMessage(window, IDC_SPEED, TBM_GETPOS, 0, 0);
         if (speed != dialog.settings->values[SETTING_SPEED])
+        {
             dialog.changeSetting(SETTING_SPEED, speed);
+        }
         ShowSpeed();
         return 0;
     }
@@ -79,7 +87,9 @@ void ShowOptions(const Settings* settings, void (*changeSetting)(int setting, in
     dialog.settings = settings;
     dialog.changeSetting = changeSetting;
     if (!dialog.window)
+    {
         CreateDialogParam(hInstance, MAKEINTRESOURCE(IDD_OPTIONS), GetMainHwnd(), OnDialogMessage, 0);
+    }
     ShowWindow(dialog.window, SW_SHOW);
     SetForegroundWindow(dialog.window);
 }
@@ -87,19 +97,27 @@ void ShowOptions(const Settings* settings, void (*changeSetting)(int setting, in
 void UpdateOptions()
 {
     if (!dialog.window)
+    {
         return;
+    }
     for (const CheckBox& box : CHECK_BOXES)
+    {
         CheckDlgButton(dialog.window, box.control, dialog.settings->values[box.setting] ? BST_CHECKED : BST_UNCHECKED);
+    }
     int speed = dialog.settings->values[SETTING_SPEED];
     if (SendDlgItemMessage(dialog.window, IDC_SPEED, TBM_GETPOS, 0, 0) != speed)
+    {
         SendDlgItemMessage(dialog.window, IDC_SPEED, TBM_SETPOS, TRUE, speed);
+    }
     ShowSpeed();
 }
 
 void CloseOptions()
 {
     if (dialog.window)
+    {
         DestroyWindow(dialog.window);
+    }
 }
 
 } // namespace reaklik

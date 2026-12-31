@@ -37,13 +37,19 @@ TEST_F(SettingsTest, SavedSettingsComeBack)
     const int values[SETTING_COUNT] = {0, 0, 1, 1, 1, 250};
     Settings saved = {};
     for (int i = 0; i < SETTING_COUNT; i++)
+    {
         saved.values[i] = values[i];
+    }
     for (int i = 0; i < SETTING_COUNT; i++)
+    {
         SaveSetting(&saved, i);
+    }
     Settings loaded = {};
     LoadSettings(&loaded);
     for (int i = 0; i < SETTING_COUNT; i++)
+    {
         EXPECT_EQ(loaded.values[i], saved.values[i]) << i;
+    }
 }
 
 TEST_F(SettingsTest, UnreadableSettingsGetTheDefaults)

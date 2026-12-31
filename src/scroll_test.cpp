@@ -65,7 +65,9 @@ TEST(ScrollTest, SlowMovementAddsUpToTheSameAsFastMovement)
     ScrollRemainder remainder = {0., 0.};
     int sum = 0;
     for (int i = 0; i < 405; i++)
+    {
         sum += ComputeWheel(&settings, 0, 1, 1, &remainder).vertical;
+    }
     EXPECT_EQ(sum, -121);
 }
 

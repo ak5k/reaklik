@@ -12,7 +12,9 @@ FakeReaper fakeReaper;
 static void FakeShowConsoleMsg(const char* message)
 {
     if (message[0] == 0) // an empty text clears the console
+    {
         fakeReaper.console.clear();
+    }
     fakeReaper.console += message;
 }
 
@@ -35,7 +37,9 @@ static int Fakeplugin_register(const char* name, void* pointer)
            && (registrations[index].type != registration.type
                || registrations[index].pointer != registration.pointer
                || registrations[index].idStr != registration.idStr))
+    {
         index++;
+    }
     bool isRegistered = index < (int)registrations.size();
 
     if (isUnregistering)
@@ -52,11 +56,15 @@ static int Fakeplugin_register(const char* name, void* pointer)
     if (isRegistered)
     {
         if (registration.type != "custom_action") // another copy of the plug-in may have the same action
+        {
             ADD_FAILURE() << type << " is already registered.";
+        }
         return 0;
     }
     if (registration.type == "custom_action")
+    {
         registration.commandId = fakeReaper.nextCommandId++;
+    }
     registrations.push_back(registration);
     return registration.commandId ? registration.commandId : 1;
 }
@@ -94,7 +102,9 @@ FakeMIDI_GetRecentInputEvent(int index, char* buffer, int* size, int* time, int*
 {
     const std::vector<FakeMidiEvent>& events = fakeReaper.midiEvents;
     if (index >= (int)events.size())
+    {
         return 0;
+    }
     int event = (int)events.size() - 1 - index;
     memcpy(buffer, events[event].bytes, 3);
     *size = 3;
@@ -150,10 +160,16 @@ static const FakeFunction FAKE_FUNCTIONS[] = {
 static void* GetFakeFunction(const char* name)
 {
     if (fakeReaper.missingFunctions.count(name))
+    {
         return nullptr;
+    }
     for (const FakeFunction& function : FAKE_FUNCTIONS)
+    {
         if (strcmp(function.name, name) == 0)
+        {
             return function.pointer;
+        }
+    }
     return FindFakeRegistration((std::string("API_") + name).c_str());
 }
 
@@ -182,23 +198,33 @@ std::vector<std::string> GetFakeFunctionNames()
 {
     std::vector<std::string> names;
     for (const FakeFunction& function : FAKE_FUNCTIONS)
+    {
         names.push_back(function.name);
+    }
     return names;
 }
 
 void* FindFakeRegistration(const char* type)
 {
     for (const FakeRegistration& registration : fakeReaper.registrations)
+    {
         if (registration.type == type)
+        {
             return registration.pointer;
+        }
+    }
     return nullptr;
 }
 
 int FindFakeAction(const char* idStr)
 {
     for (const FakeRegistration& registration : fakeReaper.registrations)
+    {
         if (registration.type == "custom_action" && registration.idStr == idStr)
+        {
             return registration.commandId;
+        }
+    }
     return 0;
 }
 
@@ -251,12 +277,16 @@ void SendFakeMidi(int device, int status, int number, int value, int command)
     fakeReaper.time += 0.01;
     int type = status & 0xf0;
     if (type == 0xb0 || (type == 0x90 && value > 0))
+    {
         RunFakeAction(command, value);
+    }
 }
 
 void RunFakeTick()
 {
     fakeReaper.time += 0.015;
     if (fakeReaper.tickCallback)
+    {
         ((TIMERPROC)fakeReaper.tickCallback)(nullptr, WM_TIMER, 1, 0);
+    }
 }

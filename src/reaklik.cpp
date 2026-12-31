@@ -52,8 +52,12 @@ static int commandIds[ACTION_COUNT] = {0}; // all 0 while the plug-in is idle
 static int FindAction(int command)
 {
     for (int i = 0; i < ACTION_COUNT; i++)
+    {
         if (command != 0 && commandIds[i] == command)
+        {
             return i;
+        }
+    }
     return -1;
 }
 
@@ -106,29 +110,41 @@ static void UpdateScroll()
     int movementX = x - state.lastX;
     int movementY = y - state.lastY;
     if (movementX == 0 && movementY == 0)
+    {
         return;
+    }
     SetPointer(state.pointerX, state.pointerY);
     GetPointer(&state.lastX, &state.lastY); // not every system lets us move the pointer
 
     WheelMovement wheel = ComputeWheel(&settings, movementX, movementY, WHEEL_GRANULARITY, &state.remainder);
     if (wheel.vertical != 0 || wheel.horizontal != 0)
+    {
         SendWheel(wheel.vertical, wheel.horizontal);
+    }
 }
 
 static void EndHold(int action)
 {
     if (state.holds[action].source == HOLD_NONE)
+    {
         return;
+    }
     state.holds[action].source = HOLD_NONE;
     if (action < MOUSE_BUTTON_COUNT)
+    {
         SetMouseButton(action, false);
+    }
 }
 
 static void EndReleasedHolds()
 {
     for (int i = 0; i < HELD_ACTION_COUNT; i++)
+    {
         if (state.holds[i].source != HOLD_NONE && IsReleased(&state.holds[i]))
+        {
             EndHold(i);
+        }
+    }
 }
 
 static void UpdateTimer();
@@ -137,11 +153,13 @@ static void CALLBACK OnTick(HWND, UINT, UINT_PTR, DWORD)
 {
     EndReleasedHolds();
     for (int i = 0; i < MOUSE_BUTTON_COUNT; i++)
+    {
         if (state.holds[i].source != HOLD_NONE)
         {
             UpdateDrag();
             break;
         }
+    }
     UpdateScroll();
     UpdateTimer();
 }
@@ -151,10 +169,14 @@ static void UpdateTimer()
 {
     bool isNeeded = state.isScrollToggled;
     for (int i = 0; i < HELD_ACTION_COUNT; i++)
+    {
         isNeeded = isNeeded || state.holds[i].source != HOLD_NONE;
+    }
 
     if (isNeeded && state.timer == 0)
+    {
         state.timer = SetTimer(nullptr, 0, TICK_MILLISECONDS, OnTick);
+    }
     if (!isNeeded && state.timer != 0)
     {
         KillTimer(nullptr, state.timer);
@@ -165,7 +187,9 @@ static void UpdateTimer()
 static void SetScrollToggled(bool isToggled)
 {
     if (state.isScrollToggled == isToggled)
+    {
         return;
+    }
     state.isScrollToggled = isToggled;
     RefreshToolbar2(0, commandIds[ACTION_SCROLL_TOGGLE]);
 }
@@ -173,7 +197,9 @@ static void SetScrollToggled(bool isToggled)
 static void StopEverything()
 {
     for (int i = 0; i < HELD_ACTION_COUNT; i++)
+    {
         EndHold(i);
+    }
     SetScrollToggled(false);
     UpdateScroll();
     UpdateTimer();
@@ -183,7 +209,9 @@ static bool CanUseMouse()
 {
     const char* problem = GetMouseProblem();
     if (problem && !state.hasShownProblem)
+    {
         ShowConsoleMsg(problem);
+    }
     state.hasShownProblem = problem != nullptr;
     return problem == nullptr;
 }
@@ -192,14 +220,18 @@ static void RunHeldAction(int action, int value)
 {
     EndReleasedHolds(); // a quick second press can come before the next tick
     if (state.holds[action].source != HOLD_NONE)
+    {
         return;
+    }
     Hold hold = FindHold(value);
     state.holds[action] = hold;
     if (action < MOUSE_BUTTON_COUNT)
     {
         SetMouseButton(action, true);
         if (hold.source == HOLD_NONE) // its release will never come
+        {
             SetMouseButton(action, false);
+        }
     }
 }
 
@@ -214,9 +246,13 @@ static void ChangeSetting(int setting, int value)
     SaveSetting(&settings, setting);
     int action = ACTION_ENABLE + setting;
     if (IsSettingAction(action))
+    {
         RefreshToolbar2(0, commandIds[action]);
+    }
     if (!settings.values[SETTING_ENABLED])
+    {
         StopEverything();
+    }
     UpdateOptions();
 }
 
@@ -235,11 +271,17 @@ static void RunAction(int action, int value)
     }
 
     if (!settings.values[SETTING_ENABLED] || !CanUseMouse())
+    {
         return;
+    }
     if (action == ACTION_SCROLL_TOGGLE)
+    {
         SetScrollToggled(!state.isScrollToggled);
+    }
     if (action < HELD_ACTION_COUNT)
+    {
         RunHeldAction(action, value);
+    }
     UpdateScroll();
     UpdateTimer();
 }
@@ -251,11 +293,15 @@ static bool OnAction(KbdSectionInfo*, int command, int value, int /*value2*/, in
 {
     int action = FindAction(command);
     if (action < 0)
+    {
         return false;
+    }
 
     // The value is 0 when a MIDI button is released, and relative for knobs and the mouse wheel.
     if (value != 0 && relativeMode == 0 && !IsKeyRepeat(value))
+    {
         RunAction(action, value);
+    }
     return true;
 }
 
@@ -264,9 +310,13 @@ static int GetToggleState(int command)
 {
     int action = FindAction(command);
     if (action == ACTION_SCROLL_TOGGLE)
+    {
         return state.isScrollToggled ? 1 : 0;
+    }
     if (IsSettingAction(action))
+    {
         return settings.values[action - ACTION_ENABLE];
+    }
     return -1;
 }
 
@@ -277,7 +327,9 @@ static void UnregisterActions()
     for (int i = 0; i < ACTION_COUNT; i++)
     {
         if (commandIds[i] != 0)
+        {
             plugin_register("-custom_action", &actions[i]);
+        }
         commandIds[i] = 0;
     }
 }
@@ -306,7 +358,9 @@ void Register()
 void Unregister()
 {
     if (commandIds[0] == 0)
+    {
         return;
+    }
     CloseOptions();
     StopEverything();
     plugin_register("-hookcommand2", (void*)OnAction);

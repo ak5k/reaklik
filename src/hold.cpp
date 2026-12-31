@@ -2,6 +2,8 @@
 
 #include "mouse.h"
 
+#include <string.h>
+
 #include <WDL/wdltypes.h>
 //
 #include <reaper_plugin_functions.h>
@@ -171,8 +173,10 @@ bool IsReleased(Hold* hold)
     switch (hold->source)
     {
     case HOLD_KEY:
-        // An open menu or another program can get the release, so also ask the system.
-        return !keyWatch.isDown[hold->key] || keyWatch.lastPress[hold->key] != hold->sequence || !IsAnyKeyDown();
+        // A menu, a drag or another program can get the release instead of the key watch, so also ask the system.
+        if (!IsAnyKeyDown())
+            memset(keyWatch.isDown, 0, sizeof(keyWatch.isDown));
+        return !keyWatch.isDown[hold->key] || keyWatch.lastPress[hold->key] != hold->sequence;
     case HOLD_MIDI:
         return IsMidiReleased(hold);
     default:

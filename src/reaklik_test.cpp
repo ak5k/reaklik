@@ -71,15 +71,15 @@ TEST_F(ReaKlikTest, QuickDoubleTapClicksTwiceEvenBeforeTheNextTick)
     EXPECT_EQ(fakeMouse.buttonEvents, "left down, left up, left down, left up, ");
 }
 
-TEST_F(ReaKlikTest, KeyReleasedInsideAMenuStillReleasesTheMouseButton)
+TEST_F(ReaKlikTest, KeyWhoseReleaseIsNotSeenStillReleasesTheMouseButtonAndClicksAgain)
 {
     PressFakeKey('K', right);
-    fakeMouse.isAnyKeyDown = false; // the menu got the message
+    fakeMouse.isAnyKeyDown = false; // a menu or a drag got the message
     RunFakeTick();
     EXPECT_EQ(fakeMouse.buttonEvents, "right down, right up, ");
 
-    fakeReaper.time += 2.;
-    PressFakeKey('K', right); // is a new press and not a repeat
+    fakeReaper.time += 0.3; // within the time of a key repeat
+    PressFakeKey('K', right);
     EXPECT_EQ(fakeMouse.buttonEvents, "right down, right up, right down, ");
 }
 

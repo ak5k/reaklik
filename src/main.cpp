@@ -37,6 +37,8 @@ static bool LoadApi(void* (*getFunction)(const char*))
     // Add every REAPER API function that you use. tools/reaperapi-funcs.sh reports the ones that are missing here.
     const ApiImport imports[] = {
         REQUIRED_API(ShowConsoleMsg), // first, so that it can report the others
+        REQUIRED_API(GetExtState),
+        REQUIRED_API(SetExtState),
         REQUIRED_API(plugin_register),
     };
 

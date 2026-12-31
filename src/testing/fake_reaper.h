@@ -4,6 +4,7 @@
 //
 #include <reaper_plugin.h>
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -24,6 +25,7 @@ struct FakeReaper
     std::set<std::string> missingFunctions; // that this version of REAPER doesn't have
     std::vector<FakeRegistration> registrations;
     int nextCommandId = 50000;
+    std::map<std::string, std::string> extState; // by "section/key"
 };
 
 extern FakeReaper fakeReaper;

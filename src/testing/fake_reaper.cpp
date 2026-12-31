@@ -58,6 +58,17 @@ static int Fakeplugin_register(const char* name, void* pointer)
     return registration.commandId ? registration.commandId : 1;
 }
 
+static const char* FakeGetExtState(const char* section, const char* key)
+{
+    return fakeReaper.extState[std::string(section) + "/" + key].c_str();
+}
+
+static void FakeSetExtState(const char* section, const char* key, const char* value, bool persist)
+{
+    EXPECT_TRUE(persist) << key;
+    fakeReaper.extState[std::string(section) + "/" + key] = value;
+}
+
 struct FakeFunction
 {
     const char* name;
@@ -68,6 +79,8 @@ struct FakeFunction
 
 static const FakeFunction FAKE_FUNCTIONS[] = {
     FAKE(ShowConsoleMsg),
+    FAKE(GetExtState),
+    FAKE(SetExtState),
     FAKE(plugin_register),
 };
 

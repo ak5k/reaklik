@@ -2,6 +2,12 @@
 
 [REAPER](https://www.reaper.fm/) plug-in extension that clicks the mouse buttons and scrolls with mouse movement, from keyboard and MIDI shortcuts.
 
+Useful for:
+
+- **Long editing sessions**: share the work between both hands, so the mouse hand only has to point. That can ease the strain of constant clicking and scrolling, speed up editing, and make it more accurate, since pressing a key doesn't nudge the mouse. This is a lesson from gaming, where some players click with keyboard keys to spare the mouse hand.
+- **Editing on a laptop**: move the pointer on the trackpad with one hand, and click, drag and scroll with keys under the other. This can be helpful on lower-end laptop trackpads. You also get a middle button and a wheel, which most trackpads don't have.
+- **Accessibility**: if pressing a mouse button or turning a wheel is difficult or painful, click, drag and scroll with a key, a pad or a MIDI foot pedal instead. `Toggle scroll with mouse movement` scrolls without holding anything down.
+
 ## Actions
 
 Assign shortcuts to these in the Action List (`?`):

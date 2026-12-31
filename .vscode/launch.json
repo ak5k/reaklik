@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "(Windows) Launch",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "C:/Program Files/REAPER (x64)/reaper.exe",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "CMake: build"
+    },
+    {
+      "name": "(macOS) Launch",
+      "type": "cppdbg",
+      "request": "launch",
+      "MIMode": "lldb",
+      "program": "/Applications/REAPER.app/Contents/MacOS/REAPER",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "CMake: build"
+    },
+    {
+      "name": "(Linux) Launch",
+      "type": "cppdbg",
+      "request": "launch",
+      "MIMode": "gdb",
+      "program": "/opt/REAPER/reaper",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "CMake: build"
+    }
+  ]
+}

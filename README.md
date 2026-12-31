@@ -30,7 +30,7 @@ The clicks and the wheel act like your real mouse: they go to whatever is under 
 - To use a MIDI controller, enable its input for control messages in REAPER's MIDI settings. Buttons that send notes or controllers (CC) can be held. A click from a toolbar, a script or OSC is released at once, and `Scroll with mouse movement (while shortcut held)` does nothing there.
 - Modifier keys in a shortcut also apply to the click or the wheel: a click on `Ctrl+K` is a `Ctrl`+click.
 - **macOS**: REAPER needs permission to control the mouse, in System Settings > Privacy & Security > Accessibility. ReaKlik asks for it the first time.
-- **Linux**: needs the XTest library (`libxtst6` in Debian and Ubuntu). The wheel moves in whole steps there.
+- **Linux**: the wheel moves in whole steps.
 - **Linux with Wayland**: GNOME asks for permission at the first click: turn on `Allow Remote Interaction` and press `Share`. Clicks then reach every program, but scrolling and dragging with a key work only over programs that use X11, as REAPER does. The pointer moves along while you scroll. Desktops other than GNOME are not tested.
 
 ## Installation

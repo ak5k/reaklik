@@ -42,14 +42,11 @@ void LoadSettings(Settings* settings)
     }
 }
 
-void SaveSettings(const Settings* settings)
+void SaveSetting(const Settings* settings, int setting)
 {
-    for (int i = 0; i < SETTING_COUNT; i++)
-    {
-        char text[16] = "";
-        snprintf(text, sizeof(text), "%d", settings->values[i]);
-        SetExtState(SECTION, SETTING_INFOS[i].key, text, true);
-    }
+    char text[16] = "";
+    snprintf(text, sizeof(text), "%d", settings->values[setting]);
+    SetExtState(SECTION, SETTING_INFOS[setting].key, text, true);
 }
 
 } // namespace reaklik

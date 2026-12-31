@@ -11,7 +11,7 @@ enum Setting
     SETTING_INVERT_VERTICAL,
     SETTING_INVERT_HORIZONTAL,
     SETTING_SPEED, // percent
-    SETTING_COUNT
+    SETTING_COUNT,
 };
 
 #define SPEED_MIN 10
@@ -24,6 +24,6 @@ struct Settings
 
 // REAPER keeps the settings over restarts. A missing or unreadable one gets its default.
 void LoadSettings(Settings* settings);
-void SaveSettings(const Settings* settings);
+void SaveSetting(const Settings* settings, int setting);
 
 } // namespace reaklik

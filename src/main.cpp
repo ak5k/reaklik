@@ -38,6 +38,7 @@ static bool LoadApi(void* (*getFunction)(const char*))
     const ApiImport imports[] = {
         REQUIRED_API(ShowConsoleMsg), // first, so that it can report the others
         REQUIRED_API(GetExtState),
+        REQUIRED_API(GetMainHwnd),
         REQUIRED_API(SetExtState),
         REQUIRED_API(MIDI_GetRecentInputEvent),
         REQUIRED_API(RefreshToolbar2),
@@ -76,3 +77,17 @@ REAPER_PLUGIN_DLL_EXPORT int REAPER_PLUGIN_ENTRYPOINT(REAPER_PLUGIN_HINSTANCE in
     return 1;
 }
 }
+
+// The dialog resources for macOS and Linux
+#ifndef _WIN32
+#include <WDL/swell/swell-dlggen.h>
+//
+#include "resource.h"
+// As the generated file has it, but in parentheses for clang-tidy
+#define SWELL_DLG_FLAGS_AUTOGEN (SWELL_DLG_WS_FLIPPED | SWELL_DLG_WS_NOAUTOSIZE)
+// WDL's macros leave out the last fields of each control.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#include "res.rc_mac_dlg"
+#pragma GCC diagnostic pop
+#endif

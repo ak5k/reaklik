@@ -2,6 +2,7 @@
 
 #include "hold.h"
 #include "mouse.h"
+#include "options_dialog.h"
 #include "scroll.h"
 #include "settings.h"
 
@@ -21,19 +22,29 @@ enum Action
     ACTION_RIGHT_CLICK,
     ACTION_SCROLL_HELD,
     ACTION_SCROLL_TOGGLE,
-    ACTION_ENABLE,
-    ACTION_COUNT
+    ACTION_ENABLE, // the toggles are in the order of Setting
+    ACTION_VERTICAL,
+    ACTION_HORIZONTAL,
+    ACTION_INVERT_VERTICAL,
+    ACTION_INVERT_HORIZONTAL,
+    ACTION_OPTIONS,
+    ACTION_COUNT,
 };
 
 #define HELD_ACTION_COUNT (ACTION_SCROLL_HELD + 1) // the first actions last as long as their key or button is down
 
 static custom_action_register_t actions[ACTION_COUNT] = {
-    {0,    ACTION_ID("left_click"),        DISPLAY_NAME ": Left click", nullptr},
-    {0,  ACTION_ID("middle_click"),      DISPLAY_NAME ": Middle click", nullptr},
-    {0,   ACTION_ID("right_click"),       DISPLAY_NAME ": Right click", nullptr},
-    {0,   ACTION_ID("scroll_held"), DISPLAY_NAME ": Scroll while held", nullptr},
-    {0, ACTION_ID("scroll_toggle"),     DISPLAY_NAME ": Scroll on/off", nullptr},
-    {0,        ACTION_ID("enable"),            DISPLAY_NAME ": Enable", nullptr},
+    {0,          ACTION_ID("left_click"),                  DISPLAY_NAME ": Left click", nullptr},
+    {0,        ACTION_ID("middle_click"),                DISPLAY_NAME ": Middle click", nullptr},
+    {0,         ACTION_ID("right_click"),                 DISPLAY_NAME ": Right click", nullptr},
+    {0,         ACTION_ID("scroll_held"),           DISPLAY_NAME ": Scroll while held", nullptr},
+    {0,       ACTION_ID("scroll_toggle"),               DISPLAY_NAME ": Scroll on/off", nullptr},
+    {0,              ACTION_ID("enable"),                      DISPLAY_NAME ": Enable", nullptr},
+    {0,   ACTION_ID("scroll_vertically"),           DISPLAY_NAME ": Scroll vertically", nullptr},
+    {0, ACTION_ID("scroll_horizontally"),         DISPLAY_NAME ": Scroll horizontally", nullptr},
+    {0,     ACTION_ID("invert_vertical"),   DISPLAY_NAME ": Invert vertical scrolling", nullptr},
+    {0,   ACTION_ID("invert_horizontal"), DISPLAY_NAME ": Invert horizontal scrolling", nullptr},
+    {0,             ACTION_ID("options"),                  DISPLAY_NAME ": Options...", nullptr},
 };
 
 static int commandIds[ACTION_COUNT] = {0}; // all 0 while the plug-in is idle
@@ -144,7 +155,7 @@ static void UpdateTimer()
 
     if (isNeeded && state.timer == 0)
         state.timer = SetTimer(nullptr, 0, TICK_MILLISECONDS, OnTick);
-    else if (!isNeeded && state.timer != 0)
+    if (!isNeeded && state.timer != 0)
     {
         KillTimer(nullptr, state.timer);
         state.timer = 0;
@@ -192,20 +203,34 @@ static void RunHeldAction(int action, int value)
     }
 }
 
-static void ToggleSetting(int setting, int action)
+static bool IsSettingAction(int action)
 {
-    settings.values[setting] = !settings.values[setting];
-    SaveSettings(&settings);
-    RefreshToolbar2(0, commandIds[action]);
+    return action >= ACTION_ENABLE && action <= ACTION_INVERT_HORIZONTAL;
+}
+
+static void ChangeSetting(int setting, int value)
+{
+    settings.values[setting] = value;
+    SaveSetting(&settings, setting);
+    int action = ACTION_ENABLE + setting;
+    if (IsSettingAction(action))
+        RefreshToolbar2(0, commandIds[action]);
+    if (!settings.values[SETTING_ENABLED])
+        StopEverything();
+    UpdateOptions();
 }
 
 static void RunAction(int action, int value)
 {
-    if (action == ACTION_ENABLE)
+    if (IsSettingAction(action))
     {
-        ToggleSetting(SETTING_ENABLED, action);
-        if (!settings.values[SETTING_ENABLED])
-            StopEverything();
+        int setting = action - ACTION_ENABLE;
+        ChangeSetting(setting, !settings.values[setting]);
+        return;
+    }
+    if (action == ACTION_OPTIONS)
+    {
+        ShowOptions(&settings, ChangeSetting);
         return;
     }
 
@@ -213,7 +238,7 @@ static void RunAction(int action, int value)
         return;
     if (action == ACTION_SCROLL_TOGGLE)
         SetScrollToggled(!state.isScrollToggled);
-    else
+    if (action < HELD_ACTION_COUNT)
         RunHeldAction(action, value);
     UpdateScroll();
     UpdateTimer();
@@ -237,15 +262,12 @@ static bool OnAction(KbdSectionInfo*, int command, int value, int /*value2*/, in
 // Returns 1 (on), 0 (off), or -1 (not our command, or no toggle).
 static int GetToggleState(int command)
 {
-    switch (FindAction(command))
-    {
-    case ACTION_SCROLL_TOGGLE:
+    int action = FindAction(command);
+    if (action == ACTION_SCROLL_TOGGLE)
         return state.isScrollToggled ? 1 : 0;
-    case ACTION_ENABLE:
-        return settings.values[SETTING_ENABLED];
-    default:
-        return -1;
-    }
+    if (IsSettingAction(action))
+        return settings.values[action - ACTION_ENABLE];
+    return -1;
 }
 
 // --- Plugin lifecycle -------------------------------------------------------
@@ -285,6 +307,7 @@ void Unregister()
 {
     if (commandIds[0] == 0)
         return;
+    CloseOptions();
     StopEverything();
     plugin_register("-hookcommand2", (void*)OnAction);
     plugin_register("-toggleaction", (void*)GetToggleState);

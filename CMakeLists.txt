@@ -42,6 +42,16 @@ configure_file(
 add_library(${PROJECT_NAME} SHARED)
 target_sources(${PROJECT_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/src/main.cpp")
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_lib)
+if(WIN32)
+    target_sources(${PROJECT_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/src/res.rc")
+elseif(APPLE)
+    target_link_libraries(
+        ${PROJECT_NAME}_lib
+        PUBLIC "-framework ApplicationServices"
+    )
+else()
+    target_link_libraries(${PROJECT_NAME}_lib PUBLIC ${CMAKE_DL_LIBS})
+endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(cmake/reaper-plugin.cmake)

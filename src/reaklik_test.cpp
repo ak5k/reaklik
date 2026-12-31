@@ -280,6 +280,24 @@ TEST_F(ReaKlikTest, EnableIsRememberedAfterARestart)
     EXPECT_EQ(GetFakeToggleState(FindFakeAction(ACTION_ID("enable"))), 0);
 }
 
+TEST_F(ReaKlikTest, ToggleActionsChangeTheScrolling)
+{
+    RunFakeAction(FindFakeAction(ACTION_ID("scroll_vertically")), 63);   // off
+    RunFakeAction(FindFakeAction(ACTION_ID("scroll_horizontally")), 63); // on
+    RunFakeAction(FindFakeAction(ACTION_ID("invert_horizontal")), 63);   // on
+    EXPECT_EQ(GetFakeToggleState(FindFakeAction(ACTION_ID("scroll_vertically"))), 0);
+    EXPECT_EQ(GetFakeToggleState(FindFakeAction(ACTION_ID("scroll_horizontally"))), 1);
+    EXPECT_EQ(GetFakeToggleState(FindFakeAction(ACTION_ID("invert_horizontal"))), 1);
+    EXPECT_EQ(GetFakeToggleState(FindFakeAction(ACTION_ID("invert_vertical"))), 0);
+
+    RunFakeAction(scrollToggle, 63);
+    fakeMouse.x += 40;
+    fakeMouse.y += 40;
+    RunFakeTick();
+    EXPECT_EQ(fakeMouse.wheelVertical, 0);
+    EXPECT_EQ(fakeMouse.wheelHorizontal, -120);
+}
+
 TEST_F(ReaKlikTest, MissingPermissionIsShownOnceAndNothingIsClicked)
 {
     fakeMouse.problem = "Allow it first.\n";

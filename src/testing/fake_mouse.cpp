@@ -19,8 +19,8 @@ const char* GetMouseProblem()
 
 void SetMouseButton(int button, bool isDown)
 {
-    static const char* NAMES[] = {"left", "middle", "right"};
-    fakeMouse.buttonEvents += std::string(NAMES[button]) + (isDown ? " down, " : " up, ");
+    static const char* const names[] = {"left", "middle", "right"};
+    fakeMouse.buttonEvents += std::string(names[button]) + (isDown ? " down, " : " up, ");
 }
 
 void SendWheel(int vertical, int horizontal)

@@ -1,0 +1,25 @@
+// After a change, make the version for macOS and Linux, res.rc_mac_dlg:
+// perl build/<preset>/_deps/wdl-src/WDL/swell/swell_resgen.pl src/res.rc
+#include "resource.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#include <commctrl.h>
+#endif
+
+IDD_OPTIONS DIALOG DISCARDABLE  0, 0, 214, 106
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "ReaKlik options"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "Enable clicks and scrolling",IDC_ENABLED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,8,198,10
+    CONTROL         "Scroll vertically",IDC_VERTICAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,26,96,10
+    CONTROL         "Invert",IDC_INVERT_VERTICAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,110,26,96,10
+    CONTROL         "Scroll horizontally",IDC_HORIZONTAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,40,96,10
+    CONTROL         "Invert",IDC_INVERT_HORIZONTAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,110,40,96,10
+    LTEXT           "Speed:",IDC_STATIC,8,61,26,8
+    CONTROL         "",IDC_SPEED,"msctls_trackbar32",WS_TABSTOP,34,58,138,14
+    LTEXT           "",IDC_SPEED_TEXT,174,61,16,8
+    LTEXT           "%",IDC_STATIC,191,61,12,8
+    DEFPUSHBUTTON   "Close",IDCANCEL,156,84,50,14
+END

@@ -34,10 +34,12 @@ TEST_F(SettingsTest, FirstStartGetsTheDefaults)
 
 TEST_F(SettingsTest, SavedSettingsComeBack)
 {
-    Settings saved = {
-        {0, 0, 1, 1, 1, 250}
-    };
-    SaveSettings(&saved);
+    const int values[SETTING_COUNT] = {0, 0, 1, 1, 1, 250};
+    Settings saved = {};
+    for (int i = 0; i < SETTING_COUNT; i++)
+        saved.values[i] = values[i];
+    for (int i = 0; i < SETTING_COUNT; i++)
+        SaveSetting(&saved, i);
     Settings loaded = {};
     LoadSettings(&loaded);
     for (int i = 0; i < SETTING_COUNT; i++)

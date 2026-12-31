@@ -2,3 +2,5 @@
 .DS_Store
 .vs/
 CMakeUserPresets.json
+# swell_resgen.pl also writes the menus, and there are none.
+/src/res.rc_mac_menu

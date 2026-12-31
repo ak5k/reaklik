@@ -59,7 +59,9 @@ static int WatchKey(MSG* message, accelerator_register_t*)
         keyWatch.lastTime = now;
     }
     else if (message->message == WM_KEYUP || message->message == WM_SYSKEYUP)
+    {
         keyWatch.isDown[key] = false;
+    }
     return 0; // REAPER handles the key as usual
 }
 

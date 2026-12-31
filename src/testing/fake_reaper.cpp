@@ -72,6 +72,11 @@ static void FakeSetExtState(const char* section, const char* key, const char* va
     fakeReaper.extState[std::string(section) + "/" + key] = value;
 }
 
+static HWND FakeGetMainHwnd()
+{
+    return nullptr;
+}
+
 static double Faketime_precise()
 {
     return fakeReaper.time;
@@ -134,6 +139,7 @@ struct FakeFunction
 static const FakeFunction FAKE_FUNCTIONS[] = {
     FAKE(ShowConsoleMsg),
     FAKE(GetExtState),
+    FAKE(GetMainHwnd),
     FAKE(SetExtState),
     FAKE(MIDI_GetRecentInputEvent),
     FAKE(RefreshToolbar2),
@@ -235,11 +241,13 @@ void ReleaseFakeKey(int key)
 
 void SendFakeMidi(int device, int status, int number, int value, int command)
 {
-    fakeReaper.midiEvents.push_back({
-        device,
-        fakeReaper.time,
-        {(unsigned char)status, (unsigned char)number, (unsigned char)value}
-    });
+    FakeMidiEvent event = {};
+    event.device = device;
+    event.time = fakeReaper.time;
+    event.bytes[0] = status;
+    event.bytes[1] = number;
+    event.bytes[2] = value;
+    fakeReaper.midiEvents.push_back(event);
     fakeReaper.time += 0.01;
     int type = status & 0xf0;
     if (type == 0xb0 || (type == 0x90 && value > 0))

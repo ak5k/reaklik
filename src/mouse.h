@@ -8,7 +8,7 @@ enum MouseButton
     MOUSE_LEFT,
     MOUSE_MIDDLE,
     MOUSE_RIGHT,
-    MOUSE_BUTTON_COUNT
+    MOUSE_BUTTON_COUNT,
 };
 
 // The smallest wheel movement that the system can send, see WHEEL_STEP

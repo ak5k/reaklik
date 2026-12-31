@@ -7,7 +7,7 @@ enum HoldSource
 {
     HOLD_NONE, // nothing that can be released, such as a toolbar button or a script
     HOLD_KEY,
-    HOLD_MIDI
+    HOLD_MIDI,
 };
 
 // What the user presses to run an action

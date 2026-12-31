@@ -27,9 +27,9 @@ void SetMouseButton(int button, bool isDown)
     if (GetSystemMetrics(SM_SWAPBUTTON) && button != MOUSE_MIDDLE)
         button = button == MOUSE_LEFT ? MOUSE_RIGHT : MOUSE_LEFT;
 
-    static const DWORD DOWN_FLAGS[] = {MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_RIGHTDOWN};
-    static const DWORD UP_FLAGS[] = {MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_RIGHTUP};
-    SendMouse(isDown ? DOWN_FLAGS[button] : UP_FLAGS[button], 0);
+    static const DWORD downFlags[] = {MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_RIGHTDOWN};
+    static const DWORD upFlags[] = {MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_RIGHTUP};
+    SendMouse(isDown ? downFlags[button] : upFlags[button], 0);
 }
 
 void SendWheel(int vertical, int horizontal)

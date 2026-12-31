@@ -1,6 +1,6 @@
 # ReaKlik
 
-[REAPER](https://www.reaper.fm/) plug-in extension that clicks the mouse buttons and scrolls with mouse movement, from keyboard and MIDI shortcuts.
+Use your keyboard or MIDI controller to do mouse clicks, drags and scrolling. ReaKlik is a plug-in extension for [REAPER](https://www.reaper.fm/).
 
 Useful for:
 

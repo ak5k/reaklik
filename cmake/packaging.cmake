@@ -26,7 +26,7 @@ set(_pkg_homepage "https://github.com/ak5k/reaklik")
 set(_pkg_contact "https://github.com/ak5k/reaklik/issues")
 set(_pkg_description_summary "Mouse clicks and scrolling as REAPER actions")
 set(_pkg_description_long
-    "REAPER plug-in extension that clicks the mouse buttons and scrolls with mouse movement from keyboard and MIDI shortcuts."
+    "Use your keyboard or MIDI controller to do mouse clicks, drags and scrolling. ReaKlik is a plug-in extension for REAPER."
 )
 set(_pkg_deb_maintainer "ak5k <https://github.com/ak5k>")
 set(_pkg_deb_section "sound")

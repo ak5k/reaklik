@@ -6,12 +6,15 @@ cmake_policy(SET CMP0168 OLD)
 
 include(cmake/prepare.cmake)
 
-project(reaklik VERSION ${_version} LANGUAGES C CXX)
+project(
+    reaklik
+    VERSION ${_version}
+    LANGUAGES
+        C
+        CXX
+)
 if(NOT PROJECT_NAME MATCHES "^[A-Za-z][A-Za-z0-9_]*$")
-    message(
-        FATAL_ERROR
-        "The project name is also a C++ namespace: use only letters, digits and _."
-    )
+    message(FATAL_ERROR "The project name is also a C++ namespace: use only letters, digits and _.")
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -32,12 +35,11 @@ list(FILTER SOURCES EXCLUDE REGEX "(_test|/main)\\.cpp$|/testing/")
 target_sources(${PROJECT_NAME}_lib PRIVATE ${SOURCES})
 target_include_directories(
     ${PROJECT_NAME}_lib
-    PUBLIC "${CMAKE_SOURCE_DIR}/src" "${CMAKE_BINARY_DIR}/generated"
+    PUBLIC
+        "${CMAKE_SOURCE_DIR}/src"
+        "${CMAKE_BINARY_DIR}/generated"
 )
-configure_file(
-    "${CMAKE_SOURCE_DIR}/src/config.h.in"
-    "${CMAKE_BINARY_DIR}/generated/config.h"
-)
+configure_file("${CMAKE_SOURCE_DIR}/src/config.h.in" "${CMAKE_BINARY_DIR}/generated/config.h")
 
 add_library(${PROJECT_NAME} SHARED)
 target_sources(${PROJECT_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/src/main.cpp")
@@ -45,10 +47,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_lib)
 if(WIN32)
     target_sources(${PROJECT_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/src/res.rc")
 elseif(APPLE)
-    target_link_libraries(
-        ${PROJECT_NAME}_lib
-        PUBLIC "-framework ApplicationServices"
-    )
+    target_link_libraries(${PROJECT_NAME}_lib PUBLIC "-framework ApplicationServices")
 else()
     target_link_libraries(${PROJECT_NAME}_lib PUBLIC ${CMAKE_DL_LIBS})
 endif()
@@ -63,7 +62,8 @@ include(cmake/tests.cmake)
 add_custom_command(
     TARGET ${PROJECT_NAME}
     POST_BUILD
-    COMMAND ${CMAKE_COMMAND} --install "${CMAKE_BINARY_DIR}" --config $<CONFIG>
+    COMMAND
+        ${CMAKE_COMMAND} --install "${CMAKE_BINARY_DIR}" --config $<CONFIG>
     COMMENT "Installing ${PROJECT_NAME}..."
     VERBATIM
 )

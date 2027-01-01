@@ -17,7 +17,7 @@ Assign shortcuts to these in the Action List (`?`):
 | `ReaKlik: Left click`, `Middle click`, `Right click` | Presses the mouse button for as long as the key, pad or MIDI button is down, so you can also drag and double-click |
 | `ReaKlik: Scroll with mouse movement (while shortcut held)` | Moving the mouse turns the mouse wheel, and the pointer stays in place |
 | `ReaKlik: Toggle scroll with mouse movement` | The same, until you run it again |
-| `ReaKlik: Toggle enabled` | Turns all clicks and scrolling of ReaKlik on or off |
+| `ReaKlik: Toggle enabled` | Turns all clicks and scrolling of ReaKlik on or off; off until you turn it on |
 | `ReaKlik: Toggle vertical scrolling`, `Toggle horizontal scrolling` | Which directions scroll; both can be on |
 | `ReaKlik: Toggle invert vertical scrolling`, `Toggle invert horizontal scrolling` | Turns the direction around |
 | `ReaKlik: Options...` | Opens a window with all of the above and the scroll speed |
@@ -35,7 +35,7 @@ The clicks and the wheel act like your real mouse: they go to whatever is under 
 
 ## Installation
 
-Put the file for your system in the `UserPlugins` folder of REAPER's resource path (`Options > Show REAPER resource path`), and restart REAPER. Developed with REAPER 7.86.
+Put the file for your system in the `UserPlugins` folder of REAPER's resource path (`Options > Show REAPER resource path`), and restart REAPER. Then run `ReaKlik: Toggle enabled` once to turn it on. Developed with REAPER 7.86.
 
 ## Build and test
 

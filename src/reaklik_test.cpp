@@ -20,6 +20,7 @@ protected:
     void SetUp() override
     {
         ResetFakeReaper();
+        fakeReaper.extState["reaklik/enabled"] = "1"; // it is off at the first start
         ASSERT_EQ(LoadFakePlugin(), 1);
         left = FindFakeAction(ACTION_ID("left_click"));
         right = FindFakeAction(ACTION_ID("right_click"));
@@ -274,10 +275,13 @@ TEST_F(ReaKlikTest, DisableReleasesEverythingAndStopsClicksAndScrolling)
 
 TEST_F(ReaKlikTest, EnableIsRememberedAfterARestart)
 {
-    RunFakeAction(enable, 63);
-    UnloadFakePlugin();
-    ASSERT_EQ(LoadFakePlugin(), 1);
-    EXPECT_EQ(GetFakeToggleState(FindFakeAction(ACTION_ID("enable"))), 0);
+    for (int isEnabled = 0; isEnabled <= 1; isEnabled++)
+    {
+        RunFakeAction(FindFakeAction(ACTION_ID("enable")), 63);
+        UnloadFakePlugin();
+        ASSERT_EQ(LoadFakePlugin(), 1);
+        EXPECT_EQ(GetFakeToggleState(FindFakeAction(ACTION_ID("enable"))), isEnabled);
+    }
 }
 
 TEST_F(ReaKlikTest, ToggleActionsChangeTheScrolling)

@@ -21,7 +21,7 @@ struct SettingInfo
 };
 
 static const SettingInfo SETTING_INFOS[SETTING_COUNT] = {
-    {          "enabled",   1,         0,         1},
+    {          "enabled",   0,         0,         1},
     {         "vertical",   1,         0,         1},
     {       "horizontal",   0,         0,         1},
     {  "invert_vertical",   0,         0,         1},

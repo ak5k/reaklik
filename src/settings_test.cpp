@@ -24,7 +24,7 @@ TEST_F(SettingsTest, FirstStartGetsTheDefaults)
 {
     Settings settings = {};
     LoadSettings(&settings);
-    EXPECT_EQ(settings.values[SETTING_ENABLED], 1);
+    EXPECT_EQ(settings.values[SETTING_ENABLED], 0);
     EXPECT_EQ(settings.values[SETTING_VERTICAL], 1);
     EXPECT_EQ(settings.values[SETTING_HORIZONTAL], 0);
     EXPECT_EQ(settings.values[SETTING_INVERT_VERTICAL], 0);
@@ -34,7 +34,7 @@ TEST_F(SettingsTest, FirstStartGetsTheDefaults)
 
 TEST_F(SettingsTest, SavedSettingsComeBack)
 {
-    const int values[SETTING_COUNT] = {0, 0, 1, 1, 1, 250};
+    const int values[SETTING_COUNT] = {1, 0, 1, 1, 1, 250};
     Settings saved = {};
     for (int i = 0; i < SETTING_COUNT; i++)
     {

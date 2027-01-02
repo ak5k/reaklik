@@ -5,6 +5,7 @@
 #include <ApplicationServices/ApplicationServices.h>
 #include <CoreFoundation/CoreFoundation.h>
 
+#include <dlfcn.h>
 #include <math.h>
 
 namespace reaklik
@@ -41,13 +42,30 @@ static CGPoint GetPoint()
     return point;
 }
 
+// Calls a function that macOS has only since 10.15. Before, the permission for Accessibility includes this one.
+static bool HasPermission(const char* functionName, bool isAsking)
+{
+    bool (*function)() = (bool (*)())dlsym(RTLD_DEFAULT, functionName);
+    if (function)
+    {
+        return function();
+    }
+    const void* keys[] = {kAXTrustedCheckOptionPrompt};
+    const void* values[] = {isAsking ? kCFBooleanTrue : kCFBooleanFalse};
+    CFDictionaryRef options =
+        CFDictionaryCreate(nullptr, keys, values, 1, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    bool isTrusted = AXIsProcessTrustedWithOptions(options);
+    CFRelease(options);
+    return isTrusted;
+}
+
 const char* GetMouseProblem()
 {
-    if (CGPreflightPostEventAccess())
+    if (HasPermission("CGPreflightPostEventAccess", false))
     {
         return nullptr;
     }
-    CGRequestPostEventAccess(); // shows the system's own question the first time
+    HasPermission("CGRequestPostEventAccess", true); // shows the system's own question the first time
     return "ReaKlik needs your permission to click and scroll: turn on REAPER in System Settings > Privacy & Security "
            "> "
            "Accessibility, then restart REAPER.\n";

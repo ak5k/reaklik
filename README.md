@@ -35,7 +35,7 @@ The clicks and the wheel act like your real mouse: they go to whatever is under 
 
 ## Installation
 
-Put the file for your system in the `UserPlugins` folder of REAPER's resource path (`Options > Show REAPER resource path`), and restart REAPER. Then run `ReaKlik: Toggle enabled` once to turn it on. Developed with REAPER 7.86. See also the [system requirements](https://github.com/ak5k/reaper-common/blob/main/docs/system-requirements.md).
+Put the file for your system in the `UserPlugins` folder of REAPER's resource path (`Options > Show REAPER resource path`), and restart REAPER. Then run `ReaKlik: Toggle enabled` once to turn it on. Developed with REAPER 7.86.
 
 ## Build and test
 
@@ -50,3 +50,7 @@ ctest --preset linux -j
 ```
 
 The build installs the plug-in to your REAPER; add `-DCMAKE_INSTALL_PREFIX=<folder>` to the `cmake --preset` command to install it elsewhere. Quit REAPER before you build again on Windows.
+
+## System requirements
+
+See the [system requirements](https://github.com/ak5k/reaper-common/blob/main/docs/system-requirements.md) of the released files.

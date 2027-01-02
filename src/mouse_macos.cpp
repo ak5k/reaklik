@@ -50,11 +50,24 @@ static bool HasPermission(const char* functionName, bool isAsking)
     {
         return function();
     }
-    const void* keys[] = {kAXTrustedCheckOptionPrompt};
+    // Since macOS 10.9. Before, there is no permission for a single app.
+    Boolean (*isProcessTrusted)(CFDictionaryRef) =
+        (Boolean (*)(CFDictionaryRef))dlsym(RTLD_DEFAULT, "AXIsProcessTrustedWithOptions");
+    const void** promptOption = (const void**)dlsym(RTLD_DEFAULT, "kAXTrustedCheckOptionPrompt");
+    if (!isProcessTrusted || !promptOption)
+    {
+        return true;
+    }
     const void* values[] = {isAsking ? kCFBooleanTrue : kCFBooleanFalse};
-    CFDictionaryRef options =
-        CFDictionaryCreate(nullptr, keys, values, 1, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
-    bool isTrusted = AXIsProcessTrustedWithOptions(options);
+    CFDictionaryRef options = CFDictionaryCreate(
+        nullptr,
+        promptOption,
+        values,
+        1,
+        &kCFTypeDictionaryKeyCallBacks,
+        &kCFTypeDictionaryValueCallBacks
+    );
+    bool isTrusted = isProcessTrusted(options);
     CFRelease(options);
     return isTrusted;
 }

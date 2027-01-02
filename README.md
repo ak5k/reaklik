@@ -35,7 +35,7 @@ The clicks and the wheel act like your real mouse: they go to whatever is under 
 
 ## Installation
 
-Put the file for your system in the `UserPlugins` folder of REAPER's resource path (`Options > Show REAPER resource path`), and restart REAPER. Then run `ReaKlik: Toggle enabled` once to turn it on. Developed with REAPER 7.86.
+Put the file for your system in the `UserPlugins` folder of REAPER's resource path (`Options > Show REAPER resource path`), and restart REAPER. Then run `ReaKlik: Toggle enabled` once to turn it on. Developed with REAPER 7.86. See also the [system requirements](https://github.com/ak5k/reaper-common/blob/main/docs/system-requirements.md).
 
 ## Build and test
 

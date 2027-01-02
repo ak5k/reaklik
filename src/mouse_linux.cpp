@@ -1,6 +1,8 @@
 #ifdef __linux__
 
 #include "mouse.h"
+
+#include <realtime_check.h>
 #include "scroll.h"
 
 #include <dlfcn.h>
@@ -110,6 +112,7 @@ const char* GetMouseProblem()
     {
         return nullptr;
     }
+    ALLOW_BLOCKING_HERE(); // the first click or scroll opens the display, since many users never need it
     if (!LoadX11())
     {
         return "ReaKlik needs the XTest library to click and scroll: install the package libxtst6 (Debian, Ubuntu), "

@@ -8,6 +8,8 @@
 #include <dlfcn.h>
 #include <math.h>
 
+#include <realtime_check.h>
+
 namespace reaklik
 {
 
@@ -36,6 +38,7 @@ static MouseState mouse = {};
 
 static CGPoint GetPoint()
 {
+    ALLOW_BLOCKING_HERE(); // macOS wants an object for this
     CGEventRef event = CGEventCreate(nullptr);
     CGPoint point = CGEventGetLocation(event);
     CFRelease(event);
@@ -45,6 +48,7 @@ static CGPoint GetPoint()
 // Calls a function that macOS has only since 10.15. Before, the permission for Accessibility includes this one.
 static bool HasPermission(const char* functionName, bool isAsking)
 {
+    ALLOW_BLOCKING_HERE(); // macOS wants an object for this
     bool (*function)() = (bool (*)())dlsym(RTLD_DEFAULT, functionName);
     if (function)
     {
@@ -86,6 +90,7 @@ const char* GetMouseProblem()
 
 static void PostMouse(CGEventType type, int button, CGPoint point)
 {
+    ALLOW_BLOCKING_HERE(); // macOS wants an object for this
     static const CGMouseButton buttonCodes[] = {kCGMouseButtonLeft, kCGMouseButtonCenter, kCGMouseButtonRight};
     CGEventRef event = CGEventCreateMouseEvent(nullptr, type, point, buttonCodes[button]);
     if (!event)
@@ -132,6 +137,7 @@ static int TakeWholePixels(double* pixels)
 
 void SendWheel(int vertical, int horizontal)
 {
+    ALLOW_BLOCKING_HERE(); // macOS wants an object for this
     mouse.verticalRemainder += vertical * PIXELS_PER_WHEEL_STEP / 120.;
     mouse.horizontalRemainder -= horizontal * PIXELS_PER_WHEEL_STEP / 120.; // positive is left in macOS
     int verticalPixels = TakeWholePixels(&mouse.verticalRemainder);

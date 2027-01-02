@@ -7,6 +7,7 @@
 #include <WDL/wdltypes.h>
 //
 #include <reaper_plugin_functions.h>
+#include <realtime_check.h>
 
 namespace reaklik
 {
@@ -43,7 +44,7 @@ static bool IsModifier(int key)
     return key == VK_SHIFT || key == VK_CONTROL || key == VK_MENU || key == VK_LWIN;
 }
 
-static int WatchKey(MSG* message, accelerator_register_t*)
+static int WatchKey(MSG* message, accelerator_register_t*) REALTIME_CHECKED
 {
     int key = (int)message->wParam;
     if (key <= 0 || key >= KEY_COUNT || IsModifier(key))

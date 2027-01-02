@@ -7,6 +7,7 @@
 #include <commctrl.h>
 #endif
 #include <reaper_plugin_functions.h>
+#include <realtime_check.h>
 
 namespace reaklik
 {
@@ -88,6 +89,7 @@ void ShowOptions(const Settings* settings, void (*changeSetting)(int setting, in
     dialog.changeSetting = changeSetting;
     if (!dialog.window)
     {
+        ALLOW_BLOCKING_HERE(); // a window can't be made without
         CreateDialogParam(hInstance, MAKEINTRESOURCE(IDD_OPTIONS), GetMainHwnd(), OnDialogMessage, 0);
     }
     ShowWindow(dialog.window, SW_SHOW);

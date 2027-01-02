@@ -2,6 +2,8 @@
 
 #include "mouse.h"
 
+#include <realtime_check.h>
+
 FakeMouse fakeMouse;
 
 void ResetFakeMouse()
@@ -19,6 +21,7 @@ const char* GetMouseProblem()
 
 void SetMouseButton(int button, bool isDown)
 {
+    ALLOW_BLOCKING_HERE(); // only a fake
     static const char* const names[] = {"left", "middle", "right"};
     fakeMouse.buttonEvents += std::string(names[button]) + (isDown ? " down, " : " up, ");
 }

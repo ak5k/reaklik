@@ -7,6 +7,7 @@
 #include "settings.h"
 
 #include <reaper_plugin_functions.h>
+#include <realtime_check.h>
 
 namespace reaklik
 {
@@ -149,7 +150,7 @@ static void EndReleasedHolds()
 
 static void UpdateTimer();
 
-static void CALLBACK OnTick(HWND, UINT, UINT_PTR, DWORD)
+static void CALLBACK OnTick(HWND, UINT, UINT_PTR, DWORD) REALTIME_CHECKED
 {
     EndReleasedHolds();
     for (int i = 0; i < MOUSE_BUTTON_COUNT; i++)
@@ -289,7 +290,7 @@ static void RunAction(int action, int value)
 // --- REAPER callbacks -------------------------------------------------------
 
 // Called when any action is triggered. Returns true if we handled it.
-static bool OnAction(KbdSectionInfo*, int command, int value, int /*value2*/, int relativeMode, HWND)
+static bool OnAction(KbdSectionInfo*, int command, int value, int /*value2*/, int relativeMode, HWND) REALTIME_CHECKED
 {
     int action = FindAction(command);
     if (action < 0)
@@ -306,7 +307,7 @@ static bool OnAction(KbdSectionInfo*, int command, int value, int /*value2*/, in
 }
 
 // Returns 1 (on), 0 (off), or -1 (not our command, or no toggle).
-static int GetToggleState(int command)
+static int GetToggleState(int command) REALTIME_CHECKED
 {
     int action = FindAction(command);
     if (action == ACTION_SCROLL_TOGGLE)

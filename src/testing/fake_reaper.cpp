@@ -9,66 +9,6 @@
 
 FakeReaper fakeReaper;
 
-static void FakeShowConsoleMsg(const char* message)
-{
-    if (message[0] == 0) // an empty text clears the console
-    {
-        fakeReaper.console.clear();
-    }
-    fakeReaper.console += message;
-}
-
-static int Fakeplugin_register(const char* name, void* pointer)
-{
-    bool isUnregistering = name[0] == '-';
-    // < only puts it before others of its type.
-    const char* type = isUnregistering || name[0] == '<' ? name + 1 : name;
-    FakeRegistration registration = {type, pointer, "", 0};
-    if (registration.type == "custom_action")
-    {
-        custom_action_register_t* action = (custom_action_register_t*)pointer;
-        registration.pointer = nullptr;
-        registration.idStr = action->idStr;
-    }
-
-    std::vector<FakeRegistration>& registrations = fakeReaper.registrations;
-    int index = 0;
-    while (index < (int)registrations.size()
-           && (registrations[index].type != registration.type
-               || registrations[index].pointer != registration.pointer
-               || registrations[index].idStr != registration.idStr))
-    {
-        index++;
-    }
-    bool isRegistered = index < (int)registrations.size();
-
-    if (isUnregistering)
-    {
-        if (!isRegistered)
-        {
-            ADD_FAILURE() << "There is nothing registered for " << type << " " << registration.idStr;
-            return 0;
-        }
-        registrations.erase(registrations.begin() + index);
-        return 1;
-    }
-
-    if (isRegistered)
-    {
-        if (registration.type != "custom_action") // another copy of the plug-in may have the same action
-        {
-            ADD_FAILURE() << type << " is already registered.";
-        }
-        return 0;
-    }
-    if (registration.type == "custom_action")
-    {
-        registration.commandId = fakeReaper.nextCommandId++;
-    }
-    registrations.push_back(registration);
-    return registration.commandId ? registration.commandId : 1;
-}
-
 static const char* FakeGetExtState(const char* section, const char* key)
 {
     return fakeReaper.extState[std::string(section) + "/" + key].c_str();
@@ -138,44 +78,19 @@ void* __imp_KillTimer = (void*)FakeKillTimer;
 }
 #endif
 
-struct FakeFunction
-{
-    const char* name;
-    void* pointer;
-};
-
-#define FAKE(name) {#name, (void*)Fake##name}
-
-static const FakeFunction FAKE_FUNCTIONS[] = {
-    FAKE(ShowConsoleMsg),
+static const std::vector<FakeFunction> FAKE_FUNCTIONS = {
     FAKE(GetExtState),
     FAKE(GetMainHwnd),
     FAKE(SetExtState),
     FAKE(MIDI_GetRecentInputEvent),
     FAKE(RefreshToolbar2),
-    FAKE(plugin_register),
     FAKE(time_precise),
 };
-
-static void* GetFakeFunction(const char* name)
-{
-    if (fakeReaper.missingFunctions.count(name))
-    {
-        return nullptr;
-    }
-    for (const FakeFunction& function : FAKE_FUNCTIONS)
-    {
-        if (strcmp(function.name, name) == 0)
-        {
-            return function.pointer;
-        }
-    }
-    return FindFakeRegistration((std::string("API_") + name).c_str());
-}
 
 void ResetFakeReaper()
 {
     fakeReaper = FakeReaper();
+    ResetFakeHost(FAKE_FUNCTIONS);
     ResetFakeMouse();
 #ifndef _WIN32
     SetTimer = FakeSetTimer; // SWELL's functions are pointers, which REAPER sets
@@ -183,63 +98,11 @@ void ResetFakeReaper()
 #endif
 }
 
-int LoadFakePlugin()
-{
-    reaper_plugin_info_t info = {REAPER_PLUGIN_VERSION, nullptr, Fakeplugin_register, GetFakeFunction};
-    return REAPER_PLUGIN_ENTRYPOINT(nullptr, &info);
-}
-
-void UnloadFakePlugin()
-{
-    REAPER_PLUGIN_ENTRYPOINT(nullptr, nullptr);
-}
-
-std::vector<std::string> GetFakeFunctionNames()
-{
-    std::vector<std::string> names;
-    for (const FakeFunction& function : FAKE_FUNCTIONS)
-    {
-        names.push_back(function.name);
-    }
-    return names;
-}
-
-void* FindFakeRegistration(const char* type)
-{
-    for (const FakeRegistration& registration : fakeReaper.registrations)
-    {
-        if (registration.type == type)
-        {
-            return registration.pointer;
-        }
-    }
-    return nullptr;
-}
-
-int FindFakeAction(const char* idStr)
-{
-    for (const FakeRegistration& registration : fakeReaper.registrations)
-    {
-        if (registration.type == "custom_action" && registration.idStr == idStr)
-        {
-            return registration.commandId;
-        }
-    }
-    return 0;
-}
-
 int GetFakeToggleState(int command)
 {
     typedef int (*ToggleFunction)(int);
     ToggleFunction getToggleState = (ToggleFunction)FindFakeRegistration("toggleaction");
     return getToggleState ? getToggleState(command) : -1;
-}
-
-bool RunFakeAction(int command, int value)
-{
-    typedef bool (*Hook)(KbdSectionInfo*, int, int, int, int, HWND);
-    Hook hook = (Hook)FindFakeRegistration("hookcommand2");
-    return hook && hook(nullptr, command, value, -1, 0, nullptr);
 }
 
 static void SendFakeKeyMessage(int key, UINT messageType)

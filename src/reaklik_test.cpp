@@ -308,7 +308,7 @@ TEST_F(ReaKlikTest, MissingPermissionIsShownOnceAndNothingIsClicked)
     RunFakeAction(left, 127);
     RunFakeAction(left, 127);
     RunFakeAction(scrollToggle, 127);
-    EXPECT_EQ(fakeReaper.console, "Allow it first.\n");
+    EXPECT_EQ(fakeHost.console, "Allow it first.\n");
     EXPECT_EQ(fakeMouse.buttonEvents, "");
     EXPECT_EQ(GetFakeToggleState(scrollToggle), 0);
 

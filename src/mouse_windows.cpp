@@ -4,6 +4,11 @@
 
 #include <windows.h>
 
+// Windows has horizontal wheels since Vista, so the SDK for XP lacks this.
+#ifndef MOUSEEVENTF_HWHEEL
+#define MOUSEEVENTF_HWHEEL 0x01000
+#endif
+
 namespace reaklik
 {
 
